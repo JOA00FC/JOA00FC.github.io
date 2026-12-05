@@ -1,0 +1,44 @@
+name: Enviar catálogo de downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/enviar-downloads-20261205.yml']
+permissions: {}
+jobs:
+  publicar:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Enviar catálogo de downloads de 5 de dezembro'
+    strategy:
+      fail-fast: false
+      matrix:
+        destino: [telegram, discord]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Publicar catálogo
+        env:
+          DESTINO: ${{ matrix.destino }}
+          TELEGRAM_BOT_TOKEN: ${{ matrix.destino == 'telegram' && secrets.TELEGRAM_BOT_TOKEN || '' }}
+          DISCORD_WEBHOOK_URL: ${{ matrix.destino == 'discord' && secrets.DISCORD_WEBHOOK_URL || '' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          texto = "Downloads do JOA00FC\n\nApex Legends Mobile Revival — launcher da comunidade para Android. Crie sua conta e baixe o jogo pelo aplicativo.\nhttps://joa00fc.github.io/apex-revival/Aspire-Vibez-1.5.9.apk\n\nBattlefield 4 — pasta com os arquivos usados na série para jogar no touch pelo Android.\nhttps://drive.google.com/drive/folders/1merVl8MEZefXgE4621_aNF5cVspbUO7D\n\nModern Warfare 2 (2009) — tradução PT-BR dos menus, objetivos e legendas da campanha de PC.\nhttps://joa00fc.github.io/mw2-ptbr/download/MW2_PTBR_CAMPANHA_FINAL_1.0.zip\n\nModern Warfare 3 (2011) — tradução PT-BR da campanha de PC, com instalador para Termux.\nhttps://joa00fc.github.io/mw3-ptbr/download/MW3_PTBR_Termux.zip\n\nBannerHub V6 Normal — APK que mantém o botão + Inject disponível para importar mais drivers e componentes.\nhttps://github.com/JOA00FC/JOA00FC.github.io/releases/download/bannerhub-v6-multi-inject-1/BannerHub-V6-Normal-Multi-Inject.apk\n\nJOA00FC Film — coleção completa de presets e LUTs Color Soft e Mono Soft, com guia de instalação.\nhttps://joa00fc.github.io/filmes/download/JOA00FC_Film_1.0.zip\n\nLightroom — presets para editar fotos em cores ou em preto e branco.\nhttps://joa00fc.github.io/filmes/download/JOA00FC_Film_Lightroom_1.0.zip\n\nLUTs de 33 pontos — filtros de cor para edição de vídeo no celular.\nhttps://joa00fc.github.io/filmes/download/JOA00FC_Film_LUT33_1.0.zip\n\nLUTs de 65 pontos — filtros de cor para editores de vídeo compatíveis com essa resolução.\nhttps://joa00fc.github.io/filmes/download/JOA00FC_Film_LUT65_1.0.zip"
+          discord = os.environ['DESTINO'] == 'discord'
+          if discord:
+              url = os.environ['DISCORD_WEBHOOK_URL'] + '?wait=true'
+              dados = {'content': texto, 'flags': 4, 'allowed_mentions': {'parse': []}}
+          else:
+              url = 'https://api.telegram.org/bot' + os.environ['TELEGRAM_BOT_TOKEN'] + '/sendMessage'
+              dados = {'chat_id': '@JOA00FCYT', 'text': texto, 'link_preview_options': {'is_disabled': True}}
+          req = urllib.request.Request(url, data=json.dumps(dados).encode(), headers={'Content-Type':'application/json','User-Agent':'JOA00FC/1.0'})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  result = json.load(response)
+              if discord:
+                  ident = result['id']
+              else:
+                  ident = result['result']['message_id']
+              print('Mensagem confirmada:', ident)
+          except Exception as exc:
+              raise SystemExit('Falha: ' + type(exc).__name__ + ' HTTP ' + str(getattr(exc,'code',''))) from None
+          PY
