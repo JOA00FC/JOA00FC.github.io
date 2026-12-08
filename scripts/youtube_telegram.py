@@ -62,7 +62,7 @@ def main():
     started = dt.datetime.now(dt.timezone.utc).isoformat()
     sha = None
     try:
-        stored = json.loads(request(endpoint + '?ref=main', token=token))
+        stored = json.loads(request(endpoint + '?ref=estado-dos-avisos', token=token))
         sha = stored['sha']
         state = json.loads(base64.b64decode(stored['content']))
     except urllib.error.HTTPError as exc:
@@ -72,7 +72,7 @@ def main():
 
     def save(value):
         nonlocal sha
-        payload = {'message': 'Atualiza registro de avisos do Telegram [skip ci]', 'branch': 'main',
+        payload = {'message': 'Atualiza registro de avisos do Telegram [skip ci]', 'branch': 'estado-dos-avisos',
                    'content': base64.b64encode(json.dumps(value, ensure_ascii=False, indent=2).encode()).decode()}
         if sha:
             payload['sha'] = sha

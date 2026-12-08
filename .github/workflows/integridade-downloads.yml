@@ -1,0 +1,22 @@
+name: Conferir integridade dos downloads
+on:
+  push:
+    branches: [main]
+    paths: ['**.apk', '**.zip', 'SHA256SUMS.txt', '.github/workflows/integridade-downloads.yml']
+  schedule:
+    - cron: '32 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Conferir arquivos e APK da release
+        run: |
+          curl --fail --location --retry 3 --silent --show-error --output BannerHub-V6-Normal-Multi-Inject.apk https://github.com/JOA00FC/JOA00FC.github.io/releases/download/bannerhub-v6-multi-inject-1/BannerHub-V6-Normal-Multi-Inject.apk
+          sha256sum --check SHA256SUMS.txt
