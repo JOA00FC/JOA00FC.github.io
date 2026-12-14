@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://joa00fc.github.io/sitemap.xml
